@@ -16,6 +16,9 @@ MAX_CONST = 2047
 MIN_OFFSET = 0
 MAX_OFFSET = 2047
 
+MIN_ROW_COLUMNS = 2
+HEADER_LINE_NUM = 1
+
 COMMANDS: Dict[str, Dict[str, int]] = {
     "load": {"opcode": OPCODE_LOAD_CONST, "min": MIN_CONST, "max": MAX_CONST},
     "read": {"opcode": OPCODE_READ_MEM, "min": MIN_OFFSET, "max": MAX_OFFSET},
@@ -41,7 +44,7 @@ def parse_row(row: List[str], line_num: int) -> Dict[str, int]:
         raise ValueError(
             f"Строка {line_num}: неизвестная команда '{mnemonic}'."
         )
-    if len(row) < 2 or not row[1].strip():
+    if len(row) < MIN_ROW_COLUMNS or not row[1].strip():
         raise ValueError(
             f"Строка {line_num}: отсутствует операнд для '{mnemonic}'."
         )
@@ -58,7 +61,7 @@ def assemble_csv(source_path: Path) -> List[Dict[str, int]]:
         for line_num, row in enumerate(reader, start=1):
             if not row or not row[0].strip():
                 continue
-            if line_num == 1 and row[0].strip().lower() == "command":
+            if line_num == HEADER_LINE_NUM and row[0].strip().lower() == "command":
                 continue
             instructions.append(parse_row(row, line_num))
     return instructions
