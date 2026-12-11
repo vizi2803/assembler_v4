@@ -61,7 +61,8 @@ def assemble_csv(source_path: Path) -> List[Dict[str, int]]:
         for line_num, row in enumerate(reader, start=1):
             if not row or not row[0].strip():
                 continue
-            if line_num == HEADER_LINE_NUM and row[0].strip().lower() == "command":
+            if (line_num == HEADER_LINE_NUM 
+            and row[0].strip().lower() == "command"):
                 continue
             instructions.append(parse_row(row, line_num))
     return instructions
